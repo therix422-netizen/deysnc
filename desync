@@ -1,0 +1,159 @@
+-- ============================================================
+-- DESYNC SYSTEM
+-- ============================================================
+
+-- Desync flags
+local DESYNC_FLAGS = {
+    LargeReplicatorEnabled9 = true,
+    GameNetDontSendRedundantNumTimes = 1,
+    MaxTimestepMultiplierAcceleration = 2147483647,
+    InterpolationFrameVelocityThresholdMillionth = 5,
+    CheckPVDifferencesForInterpolationMinRotVelThresholdRadsPerSecHundredth = 1,
+    TimestepArbiterVelocityCriteriaThresholdTwoDt = 2147483646,
+    GameNetPVHeaderLinearVelocityZeroCutoffExponent = -5000,
+    TimestepArbiterHumanoidTurningVelThreshold = 1,
+    LargeReplicatorSerializeWrite4 = true,
+    SimExplicitlyCappedTimestepMultiplier = 2147483646,
+    InterpolationFrameRotVelocityThresholdMillionth = 5,
+    ServerMaxBandwith = 52,
+    LargeReplicatorSerializeRead3 = true,
+    GameNetDontSendRedundantDeltaPositionMillionth = 1,
+    PhysicsSenderMaxBandwidthBps = 20000,
+    CheckPVCachedVelThresholdPercent = 10,
+    NextGenReplicatorEnabledWrite4 = true,
+    LargeReplicatorWrite5 = true,
+    MaxMissedWorldStepsRemembered = -2147483648,
+    StreamJobNOUVolumeCap = 2147483647,
+    CheckPVLinearVelocityIntegrateVsDeltaPositionThresholdPercent = 1,
+    DisableDPIScale = true,
+    WorldStepMax = 30,
+    InterpolationFramePositionThresholdMillionth = 5,
+    MaxAcceptableUpdateDelay = 1,
+    TimestepArbiterOmegaThou = 1073741823,
+    CheckPVCachedRotVelThresholdPercent = 10,
+    StreamJobNOUVolumeLengthCap = 2147483647,
+    S2PhysicsSenderRate = 15000,
+    MaxTimestepMultiplierBuoyancy = 2147483647,
+    SimOwnedNOUCountThresholdMillionth = 2147483647,
+    ReplicationFocusNouExtentsSizeCutoffForPauseStuds = 2147483647,
+    LargeReplicatorRead5 = true,
+    CheckPVDifferencesForInterpolationMinVelThresholdStudsPerSecHundredth = 1,
+    MaxDataPacketPerSend = 2147483647,
+    MaxTimestepMultiplierContstraint = 2147483647,
+    DebugSendDistInSteps = -2147483648,
+    GameNetPVHeaderRotationalVelocityZeroCutoffExponent = -5000,
+    AngularVelociryLimit = 360
+}
+
+local function runDesyncEngine()
+    for key, value in pairs(DESYNC_FLAGS) do
+        pcall(function()
+            setfflag(tostring(key), tostring(value))
+        end)
+    end
+end
+
+local function createDesyncIndicator()
+    if not screenGui then return end
+    
+    if screenGui:FindFirstChild("DesyncIndicator") then
+        return
+    end
+    
+    local indicator = Instance.new("Frame")
+    indicator.Name = "DesyncIndicator"
+    indicator.Size = UDim2.new(0, 210, 0, 50)
+    indicator.Position = UDim2.new(0.5, -105, 0, 125)
+    indicator.BackgroundColor3 = Color3.fromRGB(8, 8, 15)
+    indicator.BackgroundTransparency = 0.15
+    indicator.BorderSizePixel = 0
+    indicator.Parent = screenGui
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = indicator
+    
+    local border = Instance.new("UIStroke")
+    border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    border.Thickness = 2
+    border.Color = Color3.fromRGB(120, 180, 255)
+    border.Transparency = 0.3
+    border.Parent = indicator
+    
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 180, 255)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 240, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 180, 255))
+    })
+    gradient.Rotation = 0
+    gradient.Parent = border
+    
+    task.spawn(function()
+        while indicator.Parent do
+            for i = 0, 360, 3 do
+                if not indicator.Parent then break end
+                gradient.Rotation = i
+                task.wait(0.01)
+            end
+        end
+    end)
+    
+    local icon = Instance.new("TextLabel")
+    icon.Size = UDim2.new(0, 35, 0, 35)
+    icon.Position = UDim2.new(0, 12, 0.5, -17.5)
+    icon.BackgroundTransparency = 1
+    icon.Text = "AQUA's"
+    icon.TextColor3 = Color3.fromRGB(120, 180, 255)
+    icon.TextSize = 22
+    icon.Font = Enum.Font.GothamBold
+    icon.Parent = indicator
+    
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -55, 0, 20)
+    title.Position = UDim2.new(0, 60, 0, 8)
+    title.BackgroundTransparency = 1
+    title.Text = "Desync V3"
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.TextSize = 14
+    title.Font = Enum.Font.GothamBold
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = indicator
+    
+    local status = Instance.new("TextLabel")
+    status.Size = UDim2.new(1, -55, 0, 16)
+    status.Position = UDim2.new(0, 60, 0, 28)
+    status.BackgroundTransparency = 1
+    status.Text = "ACTIVE • NO LAGBACK"
+    status.TextColor3 = Color3.fromRGB(120, 255, 200)
+    status.TextSize = 11
+    status.Font = Enum.Font.GothamBold
+    status.TextXAlignment = Enum.TextXAlignment.Left
+    status.Parent = indicator
+    
+    task.spawn(function()
+        while indicator.Parent do
+            game:GetService("TweenService"):Create(icon, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                TextColor3 = Color3.fromRGB(180, 220, 255)
+            }):Play()
+            task.wait(1)
+            game:GetService("TweenService"):Create(icon, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                TextColor3 = Color3.fromRGB(120, 180, 255)
+            }):Play()
+            task.wait(1)
+        end
+    end)
+    
+    return indicator
+end
+
+local function enableDesync()
+    task.spawn(runDesyncEngine)
+    print("[Desync] Enabled")
+    
+    -- Show indicator
+    task.spawn(createDesyncIndicator)
+end
+
+-- Usage:
+enableDesync()
